@@ -1,9 +1,9 @@
 <script>
-  import { onMount } from 'svelte';
   import { priceError } from './pricing.js';
-  export let orderId;
   export let canEdit = false;
-  let result = null;
+  export let onCalculate;
+  export let stale = false;
+  export let result = null;
   let error = '';
   let busy = false;
   async function calculate() {
@@ -11,25 +11,18 @@
     busy = true;
     error = '';
     try {
-    const response = await fetch(`/api/orders/${orderId}/recalculate`, { method: 'POST' });
-    if (!response.ok) { error = priceError(response.status); return; }
-    result = await response.json(); error = '';
-    } catch { error = priceError(0); }
+    result = await onCalculate(); error = '';
+    } catch (failure) { error = failure.message || priceError(0); }
     finally { busy = false; }
   }
   const names = { design: 'Дизайн/препресс', redaction: 'Редактура', paper: 'Бумага', imagesetter: 'Фотовывод', print: 'Печать', afterprint: 'Постпечать', compile: 'Сборка', other_works: 'Прочие работы', manager: 'Менеджер' };
   export let storedCalculation = null;
-  onMount(() => {
-    const refresh = () => calculate();
-    window.addEventListener('order-calculation-changed', refresh);
-    return () => window.removeEventListener('order-calculation-changed', refresh);
-  });
 </script>
 
 {#if canEdit}<button type="button" class="btn btn-info" disabled={busy} onclick={calculate}>{busy ? 'Пересчёт…' : 'Пересчитать'}</button>{/if}
-{#if storedCalculation}<span class="calculation-status text-muted">{storedCalculation.message}</span>{/if}
+{#if stale}<p class="alert alert-warning">Расчет устарел. Сохраните и пересчитайте заказ перед формированием документов.</p>{:else if storedCalculation}<span class="calculation-status text-muted">{storedCalculation.message}</span>{/if}
 {#if error}<div class="alert alert-danger">{error}</div>{/if}
-{#if result}
+{#if result && !stale}
   {#if result.missing.length}<div class="alert alert-danger">Не найдены цены: {result.missing.join(', ')}</div>{/if}
   <table class="table table-bordered"><thead><tr><th>Состав заказа</th><th>Базовая стоимость</th><th>Скидка/наценка</th><th>Итоговая стоимость</th></tr></thead><tbody>
     {#each Object.entries(result.markups) as [key, row]}<tr><td>{names[key] ?? key}</td><td>{row.base}</td><td>{key === 'manager' ? result.manager_markup : row.markup}</td><td>{row.total}</td></tr>{/each}

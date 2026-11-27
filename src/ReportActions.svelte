@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   export let kind;
   export let identity;
+  export let disabled = false;
   let items = [];
   let error = '';
   let paymentReport = null;
@@ -13,7 +14,7 @@
   let generating = false;
   async function generate(event, report) {
     event.preventDefault();
-    if (generating) return;
+    if (generating || disabled) return;
     generating = true; error = '';
     try {
       const response = await fetch(report.url, { method: 'POST', body: new URLSearchParams(new FormData(event.currentTarget)) });
@@ -40,7 +41,8 @@
 {#if error}<p role="status">{error}</p>{/if}
 <div class="report-actions">
   {#each items as report}
-    {#if report.available && !report.blocked}
+    {#if disabled}<span class="text-muted">{report.title}: сохраните и пересчитайте заказ</span>
+    {:else if report.available && !report.blocked}
       {#if report.id === 'order_payment'}
         <button class="btn btn-default" type="button" onclick={() => paymentReport = report}>{report.title}</button>
       {:else if report.id === 'order_shipping'}
@@ -55,7 +57,7 @@
     <input id="payment_institute" class="form-control" name="vars[institute]" bind:value={institute} />
     <label for="payment_customer">ФИО заказчика</label>
     <input id="payment_customer" class="form-control" name="vars[customer]" bind:value={customer} />
-    <button class="btn btn-primary" type="submit" disabled={generating}>Сформировать</button>
+    <button class="btn btn-primary" type="submit" disabled={generating || disabled}>Сформировать</button>
     <button class="btn btn-default" type="button" onclick={() => paymentReport = null}>Отмена</button>
   </form>
 {/if}
@@ -65,7 +67,7 @@
     <select id="shipping_buh" class="form-control" name="vars[buh]" bind:value={buh} required>
       {#each accountants as accountant}<option value={accountant}>{accountant}</option>{/each}
     </select>
-    <button class="btn btn-primary" type="submit" disabled={generating}>Сформировать</button>
+    <button class="btn btn-primary" type="submit" disabled={generating || disabled}>Сформировать</button>
     <button class="btn btn-default" type="button" onclick={() => shippingReport = null}>Отмена</button>
   </form>
 {/if}
