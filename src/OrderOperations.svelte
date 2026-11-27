@@ -39,10 +39,11 @@
       const itemId = editing?.operation === operation ? editing.id : null;
       const response = await fetch(`/api/orders/${orderId}/${operation}${itemId ? `/${itemId}` : ''}`, { method: itemId ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(forms[operation]) });
       if (!response.ok) throw new Error('Не удалось добавить работу');
+      const result = await response.json();
+      onChanged(result.markup);
       onMessage(itemId ? 'Работа изменена' : 'Работа добавлена');
       editing = null;
       await load();
-      onChanged();
     } catch (error) { onMessage(error.message); }
     finally { busy = false; }
   }

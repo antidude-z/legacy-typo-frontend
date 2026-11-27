@@ -6,6 +6,7 @@
   import OrderOperations from './OrderOperations.svelte';
   import { safeDestination } from './navigation.js';
   import { saveOrderSequence } from './orderSave.js';
+  import { mergeOperationMarkup } from './orderMarkups.js';
   export let orderId;
   export let onBack;
   let data = null;
@@ -188,7 +189,10 @@
     operationChanged();
     await refreshChildren();
   }
-  function operationChanged() {
+  function operationChanged(markup = null) {
+    if (markup) {
+      data = { ...data, markups: mergeOperationMarkup(data.markups, markup) };
+    }
     snapshotStale = true;
     calculationResult = null;
   }
