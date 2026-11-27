@@ -31,7 +31,7 @@ test('F03 preserves production inputs and fixed plate override', async ({ page }
   await page.getByPlaceholder('Деталей в заготовке').fill('4');
   await page.getByPlaceholder('Разных деталей').fill('3');
   await page.getByText('Комментарии производства').locator('..').locator('textarea').fill('F03 production note');
-  await page.getByText('Зафиксировать пластины').locator('..').getByRole('checkbox').check();
+  await page.getByLabel('Зафиксировать пластины', { exact: true }).check();
   await page.getByLabel('Пластины', { exact: true }).fill('3');
   const created = page.waitForResponse(response => response.url().endsWith(`/api/orders/${orderId}/blanks`) && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Новая заготовка', exact: true }).click();

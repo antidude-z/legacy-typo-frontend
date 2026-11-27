@@ -1,0 +1,57 @@
+import { test, expect } from '@playwright/test';
+
+test('F04 catalog snapshot, override preservation, replacement, missing and zero price', async ({ page }) => {
+  test.skip(Boolean(process.env.BROWSER_QA_URL), 'Requires disposable local F04 fixtures');
+  await page.goto('/auth/login');
+  await page.getByLabel('Пользователь', { exact: true }).fill('browser@example.test');
+  await page.getByLabel('Пароль', { exact: true }).fill('Browser-test-123');
+  await page.getByRole('button', { name: 'Войти', exact: true }).click();
+  await expect(page).toHaveURL(/\/orders$/);
+  await page.goto('/orders/add/poly');
+  await page.getByLabel('Название', { exact: true }).fill('F04 browser price');
+  await page.getByLabel('Тираж', { exact: true }).fill('100');
+  await page.getByRole('button', { name: 'Создать заказ', exact: true }).click();
+  await expect(page).toHaveURL(/\/orders\/\d+$/);
+  const orderId = Number(page.url().split('/').pop());
+  await page.getByRole('button', { name: 'Заготовки', exact: true }).click();
+  await page.getByPlaceholder('Название заготовки').fill('F04 blank');
+  await page.getByLabel('Бумага заготовки', { exact: true }).selectOption('89001');
+  const created = page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith(`/orders/${orderId}/blanks`));
+  await page.getByRole('button', { name: 'Новая заготовка', exact: true }).click();
+  const response = await created;
+  expect(response.status()).toBe(200);
+  const blankId = (await response.json()).id;
+  const path = `/api/orders/${orderId}/blanks/${blankId}`;
+  const detail = () => page.evaluate(async path => (await (await fetch(path)).json()).item, path);
+  expect(Number((await detail()).paper_price)).toBe(7);
+  const cost = await page.evaluate(async path => (await (await fetch(path + '/recalculate', { method: 'POST' })).json()).details.paper.cost, path);
+  expect(Number(cost)).toBe(700);
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'F04 blank', exact: true }) });
+  await expect(row).toBeVisible();
+  await row.getByRole('button', { name: 'Изменить', exact: true }).click();
+  await page.getByLabel('Указать цену вручную', { exact: true }).check();
+  await page.getByLabel('Цена бумаги/материала (RUB)', { exact: true }).fill('3,50');
+  async function save() {
+    const saved = page.waitForResponse(r => r.request().method() === 'PATCH' && r.url().endsWith(path));
+    await page.getByRole('button', { name: 'Сохранить заготовку', exact: true }).click();
+    expect((await saved).status()).toBe(200);
+    await expect(row).toBeVisible();
+  }
+  await save();
+  expect(Number((await detail()).paper_price)).toBe(3.5);
+  await row.getByRole('button', { name: 'Изменить', exact: true }).click();
+  await page.getByLabel('Комментарии производства', { exact: true }).fill('Unrelated note');
+  await save();
+  expect(Number((await detail()).paper_price)).toBe(3.5);
+  await row.getByRole('button', { name: 'Изменить', exact: true }).click();
+  await page.getByLabel('Бумага заготовки', { exact: true }).selectOption('89002');
+  await save();
+  expect(Number((await detail()).paper_price)).toBe(9);
+  await page.getByPlaceholder('Название заготовки').fill('Missing price blank');
+  await page.getByLabel('Бумага заготовки', { exact: true }).selectOption('89003');
+  await page.getByRole('button', { name: 'Новая заготовка', exact: true }).click();
+  await expect(page.getByText('Цена бумаги/материала не найдена.', { exact: false })).toBeVisible();
+  await page.getByLabel('Бумага заготовки', { exact: true }).selectOption('89004');
+  await page.getByRole('button', { name: 'Новая заготовка', exact: true }).click();
+  await expect(page.getByRole('cell', { name: 'Missing price blank', exact: true })).toBeVisible();
+});

@@ -26,3 +26,12 @@ test('blank editor exposes production inputs and fixed-plate behavior', () => {
   assert.match(detail, /chooseImposition/);
   assert.match(detail, /readonly=\{!blankForm\.fix_plates\}/);
 });
+
+test('blank price override is explicit and omitted for ordinary saves', () => {
+  assert.match(detail, /id="blank_paper_price"/);
+  assert.match(detail, /if \(!overrideBlankPrice\) delete payload\.paper_price/);
+  assert.match(detail, /missing_blank_price/);
+  assert.match(detail, /function selectMaterial/);
+  assert.match(detail, /material_id: '', paper_price: undefined/);
+  assert.match(detail, /paper_id: '', paper_price: undefined/);
+});
