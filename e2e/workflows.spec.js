@@ -36,6 +36,10 @@ for (const kind of ['book', 'poly', 'wide', 'souvenir']) {
     await page.getByLabel('Название', { exact: true }).fill(title);
     await page.getByLabel('Тираж', { exact: true }).fill('100');
     if (kind === 'book') await page.getByLabel('Объем', { exact: true }).fill('32');
+    if (kind === 'wide') {
+      await page.getByLabel('Ширина', { exact: true }).fill('1.25');
+      await page.getByLabel('Высота', { exact: true }).fill('2');
+    }
     await page.getByRole('button', { name: 'Создать заказ', exact: true }).click();
     await expect(page).toHaveURL(/\/orders\/\d+$/);
     const orderURL = page.url();
