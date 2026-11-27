@@ -49,6 +49,14 @@
         <label for="report_format">Формат</label><select id="report_format" class="form-control" bind:value={form.format}><option>A4</option><option>A3</option></select>
         <label for="report_orientation">Ориентация</label><select id="report_orientation" class="form-control" bind:value={form.orientation}><option value="P">Портрет</option><option value="L">Ландшафт</option></select>
         <label><input type="checkbox" bind:checked={form.download} /> Скачивать документ</label>
+        {#if identity === 'order_payment' && form.payment_requisites}
+          <h2>Реквизиты заявки на оплату</h2>
+          <p class="alert alert-warning">Введите актуальные реквизиты, согласованные с бухгалтерией. Архивные банковские данные не подставляются автоматически. Перед использованием требуется проверка и печатное согласование документа.</p>
+          {#each Object.entries(data.payment_fields ?? {}) as [alias, title]}
+            <label for={`payment_${alias}`}>{title}</label>
+            <textarea id={`payment_${alias}`} class="form-control" maxlength="2000" rows="2" bind:value={form.payment_requisites[alias]}></textarea>
+          {/each}
+        {/if}
         <p>Не формировать отчет при статусах</p>{#each data.statuses as status}<label><input type="checkbox" value={String(status.id)} bind:group={form.prohibitions} /> {status.title}</label>{/each}
       {/if}
       <button class="btn btn-primary" type="submit" disabled={busy}>Сохранить</button> <a class="btn btn-default" href={paramId ? `${base}/${identity}/edit` : base}>Отменить</a>
