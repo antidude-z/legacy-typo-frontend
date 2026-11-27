@@ -35,3 +35,12 @@ test('blank price override is explicit and omitted for ordinary saves', () => {
   assert.match(detail, /material_id: '', paper_price: undefined/);
   assert.match(detail, /paper_id: '', paper_price: undefined/);
 });
+
+test('afterprint editor populates defaults and preserves explicit ordering and malformed data', () => {
+  assert.match(detail, /const parameter_order =/);
+  assert.match(detail, /parameter_order\.push\(String\(parameter\.id\)\)/);
+  assert.match(detail, /parameter\.values\[0\]\?\.id/);
+  assert.match(detail, /if \(!entry\.parameters_error\) return entry/);
+  assert.match(detail, /return \{ id: entry\.id, active: entry\.active \}/);
+  assert.match(detail, /Исторические параметры не удалось прочитать/);
+});

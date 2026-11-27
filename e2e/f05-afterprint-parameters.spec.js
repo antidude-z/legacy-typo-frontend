@@ -1,0 +1,60 @@
+import { test, expect } from '@playwright/test';
+
+test('F05 checkbox defaults, reopen, edit, unrelated save and copy retain parameters', async ({ page }) => {
+  test.skip(Boolean(process.env.BROWSER_QA_URL), 'Disposable local F05 fixtures only');
+  await page.goto('/auth/login');
+  await page.getByLabel('Пользователь', { exact: true }).fill('browser@example.test');
+  await page.getByLabel('Пароль', { exact: true }).fill('Browser-test-123');
+  await page.getByRole('button', { name: 'Войти', exact: true }).click();
+  await expect(page).toHaveURL(/\/orders$/);
+  await page.goto('/orders/add/poly');
+  await page.getByLabel('Название', { exact: true }).fill('F05 browser');
+  await page.getByRole('button', { name: 'Создать заказ', exact: true }).click();
+  await expect(page).toHaveURL(/\/orders\/\d+$/);
+  const orderId = Number(page.url().split('/').pop());
+  const orderURL = page.url();
+  await page.getByRole('button', { name: 'Заготовки', exact: true }).click();
+  await page.getByPlaceholder('Название заготовки').fill('F05 blank');
+  await page.getByLabel('F05 finishing', { exact: true }).check();
+  const created = page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith(`/orders/${orderId}/blanks`));
+  await page.getByRole('button', { name: 'Новая заготовка', exact: true }).click();
+  const response = await created;
+  expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON().afterprints[0].parameters).toEqual({ '89102': '2', '89103': '89104' });
+  const blankId = (await response.json()).id;
+  const detail = () => page.evaluate(async path => (await (await fetch(path)).json()).item,
+    `/api/orders/${orderId}/blanks/${blankId}`);
+  expect((await detail()).afterprints[0].parameters).toEqual({ '89102': '2', '89103': '89104' });
+  await page.goto(orderURL);
+  await page.getByRole('button', { name: 'Заготовки', exact: true }).click();
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'F05 blank', exact: true }) });
+  await row.getByRole('button', { name: 'Изменить', exact: true }).click();
+  await expect(page.getByLabel('F05 count', { exact: true })).toHaveValue('2');
+  await expect(page.getByLabel('F05 choice', { exact: true })).toHaveValue('89104');
+  await page.getByLabel('F05 count', { exact: true }).fill('3.5');
+  await page.getByLabel('F05 choice', { exact: true }).selectOption('89105');
+  const save = async () => {
+    const saved = page.waitForResponse(r => r.request().method() === 'PATCH' && r.url().endsWith(`/blanks/${blankId}`));
+    await page.getByRole('button', { name: 'Сохранить заготовку', exact: true }).click();
+    expect((await saved).status()).toBe(200);
+    await expect(page.getByRole('button', { name: 'Новая заготовка', exact: true })).toBeVisible();
+  };
+  await save();
+  await expect.poll(async () => (await detail()).afterprints[0].parameters).toEqual({ '89102': '3.5', '89103': '89105' });
+  await page.goto(orderURL);
+  await page.getByRole('button', { name: 'Заготовки', exact: true }).click();
+  await row.getByRole('button', { name: 'Изменить', exact: true }).click();
+  await expect(page.getByLabel('F05 count', { exact: true })).toHaveValue('3.5');
+  await expect(page.getByLabel('F05 choice', { exact: true })).toHaveValue('89105');
+  await page.getByLabel('Комментарии производства', { exact: true }).fill('Unrelated edit');
+  await save();
+  expect((await detail()).afterprints[0].parameters).toEqual({ '89102': '3.5', '89103': '89105' });
+  const copied = page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith(`/blanks/${blankId}/copy`));
+  await row.getByRole('button', { name: 'Копировать', exact: true }).click();
+  const copyResponse = await copied;
+  expect(copyResponse.status()).toBe(200);
+  const copyId = (await copyResponse.json()).id;
+  const copy = await page.evaluate(async path => (await (await fetch(path)).json()).item,
+    `/api/orders/${orderId}/blanks/${copyId}`);
+  expect(copy.afterprints[0].parameters).toEqual({ '89102': '3.5', '89103': '89105' });
+});
