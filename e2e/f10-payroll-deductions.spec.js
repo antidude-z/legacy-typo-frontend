@@ -1,0 +1,37 @@
+import { test, expect } from '@playwright/test';
+
+test('F10 all deductions survive percent save, reopen, export and paid snapshot', async ({ page }) => {
+  test.skip(Boolean(process.env.BROWSER_QA_URL), 'Disposable local deduction fixture only');
+  await page.goto('/auth/login');
+  await page.getByLabel('Пользователь', { exact: true }).fill('browser@example.test');
+  await page.getByLabel('Пароль', { exact: true }).fill('Browser-test-123');
+  await page.getByRole('button', { name: 'Войти', exact: true }).click();
+  await expect(page).toHaveURL(/\/orders$/);
+  await page.goto('/reports/payrolls/create');
+  await page.getByLabel('Менеджер', { exact: true }).selectOption({ label: 'F10 Deductions' });
+  await page.getByRole('button', { name: 'Перейти', exact: true }).click();
+  await expect(page).toHaveURL(/\/reports\/payrolls\/\d+$/);
+  const url = page.url();
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'F10 commission cost fixture', exact: true }) });
+  await expect(row.locator('td').nth(6)).toHaveText('42.00');
+  await expect(row.locator('td').nth(7)).toHaveText('5.00');
+  await expect(row.locator('td').nth(8)).toHaveText('10.00');
+  await expect(row.locator('td').nth(10)).toHaveText('4.29');
+  await row.locator('select').selectOption('5');
+  const saved = page.waitForResponse(r => r.request().method() === 'PATCH' && r.url().includes('/api/reports/payrolls/'));
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  expect((await saved).status()).toBe(200);
+  await expect(row.locator('td').nth(10)).toHaveText('7.15');
+  await page.reload();
+  await expect(row.locator('td').nth(10)).toHaveText('7.15');
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Экспорт XLS', exact: true }).click();
+  expect((await download).suggestedFilename()).toMatch(/payroll-\d+\.xls/);
+  await page.getByLabel('Статус', { exact: true }).selectOption('paid');
+  const paid = page.waitForResponse(r => r.request().method() === 'PATCH' && r.url().includes('/api/reports/payrolls/'));
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  expect((await paid).status()).toBe(200);
+  await page.goto(url);
+  await expect(row.locator('td').nth(10)).toHaveText('7.15');
+  await expect(page.getByRole('button', { name: 'Сохранить', exact: true })).toBeDisabled();
+});
