@@ -48,16 +48,23 @@
   {#each Object.entries(result.blanks) as [id, blank]}
     <details><summary>{blank.details.title} — {blank.cost}</summary>
       <p>Тираж: {blank.details.printing}</p>
+      {#if blank.details.production}
+        <p>Производство: {blank.details.production.colors_front}/{blank.details.production.colors_back} цветов; резка {blank.details.production.cutting}; формат {blank.details.production.width}×{blank.details.production.height} {blank.details.production.units?.dimensions ?? ''}</p>
+      {/if}
       <p>Бумага: {blank.details.paper.cost ?? '0'}; фотовывод: {blank.details.imagesetter.cost ?? '0'}</p>
-      {#each blank.details.print.stages ?? [] as stage}
-        <p>{stage.title}: {stage.payment_count} × {stage.price} = {stage.cost}</p>
+      {#if blank.details.paper.print_list_size}<p>Формат печатного листа: {blank.details.paper.print_list_size} мм</p>{/if}
+      {#each (blank.details.print_iterations ?? [{ details: blank.details.print, pl_start: '', pl_count: '', cost: '' }]) as iteration}
+        <h5>Печать {iteration.index !== undefined ? iteration.index + 1 : ''}: {iteration.pl_start} → {iteration.pl_count}; {iteration.cost}</h5>
+        {#each iteration.details?.stages ?? [] as stage}
+          <p>{stage.title}: {stage.payment_count} × {stage.price} = {stage.cost}</p>
+        {/each}
       {/each}
       {#each blank.details.afterprint as work}
         {#each work.steps as step}
           <h5>{step.details.title}</h5>
           {#each step.details.stages as stage}
             <p>{stage.title}: {stage.payment_count} × {stage.price} = {stage.cost}</p>
-            {#each stage.materials as material}<p>{material.title}: {material.quantity} × {material.price} = {material.cost}</p>{/each}
+            {#each stage.materials as material}<p>{material.title}: {material.quantity} {material.measure ?? ''} × {material.price} = {material.cost}</p>{/each}
           {/each}
         {/each}
       {/each}

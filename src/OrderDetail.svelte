@@ -91,6 +91,7 @@
     const response = await fetch(`/api/orders/${orderId}`);
     if (response.ok) {
       data = await response.json();
+      calculationResult = data.calculation.snapshot?.source_snapshot_version === 2 ? data.calculation.snapshot : null;
       snapshotStale = ['stale', 'not_calculated'].includes(data.calculation.freshness);
       title = data.order.title;
       selectedBill = data.order.bill;
