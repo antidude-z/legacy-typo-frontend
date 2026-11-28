@@ -9,6 +9,8 @@
   import { mergeOperationMarkup } from './orderMarkups.js';
   import { orderMutation } from './orderMutation.js';
   export let orderId;
+  export let initialTab = 'total';
+  export let initialBlankId = null;
   export let onBack;
   let data = null;
   let title = '';
@@ -31,7 +33,7 @@
   let calculationResult = null;
   $: parentState = JSON.stringify({ title, form, markups: data?.markups });
   $: dirty = !!savedParent && parentState !== savedParent;
-  let activeTab = 'total';
+  let activeTab = initialTab;
   const destination = safeDestination(new URLSearchParams(window.location.search).get('destination'), '/orders', window.location.origin);
   $: availablePaperFormats = blanks.metadata.paper_formats?.filter((item) => !paperTypeId || blanks.metadata.papers.some((paper) => paper.type_id == paperTypeId && paper.format_id == item.id)) ?? [];
   $: availablePaperWeights = blanks.metadata.papers?.filter((item) => (!paperTypeId || item.type_id == paperTypeId) && (!paperFormatId || item.format_id == paperFormatId)) ?? [];
@@ -104,6 +106,10 @@
       if (historyResponse.ok) history = (await historyResponse.json()).items;
       const blanksResponse = await fetch(`/api/orders/${orderId}/blanks`);
       if (blanksResponse.ok) blanks = await blanksResponse.json();
+      if (initialBlankId) {
+        const blank = blanks.items.find((item) => String(item.id) === String(initialBlankId));
+        if (blank) editBlank(blank);
+      }
     }
   }
   async function refreshChildren() {
@@ -213,8 +219,17 @@
   }
   function showTab(tab) {
     activeTab = tab;
+    if (window.location.hash !== `#${tab}`) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${tab}`);
   }
-  onMount(load);
+  onMount(() => {
+    const syncHash = () => {
+      const value = window.location.hash.slice(1);
+      if (['total', 'operations', 'blanks', 'compile', 'other', 'history'].includes(value)) activeTab = value;
+    };
+    window.addEventListener('hashchange', syncHash);
+    load();
+    return () => window.removeEventListener('hashchange', syncHash);
+  });
 </script>
 
 {#if data}
