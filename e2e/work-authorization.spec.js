@@ -102,13 +102,16 @@ test('S03 authorized blank trash lifecycle preserves the same blank', async ({ p
   await page.getByRole('button', { name: 'Новая заготовка', exact: true }).click();
   const row = page.getByRole('row').filter({ hasText: 'S03 disposable blank' });
   await expect(row).toHaveCount(1);
+  page.once('dialog', dialog => dialog.accept());
   await row.getByRole('button', { name: 'Удалить', exact: true }).click();
   await expect(row.getByRole('button', { name: 'Восстановить', exact: true })).toBeVisible();
   await expect(row.getByRole('button', { name: 'Изменить', exact: true })).toHaveCount(0);
   await row.getByRole('button', { name: 'Восстановить', exact: true }).click();
   await expect(row.getByRole('button', { name: 'Изменить', exact: true })).toBeVisible();
   await expect(row).toHaveCount(1);
+  page.once('dialog', dialog => dialog.accept());
   await row.getByRole('button', { name: 'Удалить', exact: true }).click();
+  page.once('dialog', dialog => dialog.accept());
   await row.getByRole('button', { name: 'Удалить окончательно', exact: true }).click();
   await expect(row).toHaveCount(0);
 });

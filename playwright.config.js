@@ -13,7 +13,7 @@ export default defineConfig({
   webServer: remote || managedLocal ? undefined : [
     {
       command: 'uv run python -m scripts.browser_fixture && uv run uvicorn app.main:app --host 127.0.0.1 --port 8000',
-      cwd: '../backend',
+      cwd: '../legacy-typo-backend',
       env: { DATABASE_URL: 'sqlite:///./data/browser-e2e.db', SESSION_SECRET: 'isolated-browser-tests-only' },
       url: 'http://127.0.0.1:8000/health',
       reuseExistingServer: false,
