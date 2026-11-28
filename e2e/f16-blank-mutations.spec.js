@@ -115,13 +115,14 @@ test('F16 copy/delete failures stay put; confirmation, recovery and reader isola
   await deleted.getByRole('button', { name: 'Удалить окончательно', exact: true }).click();
   await expect(deleted).toHaveCount(0);
   await page.locator('#detail_title').fill('Keep failed order delete');
+  const currentUrl = page.url(); // F19 retains the active #blanks tab in the URL.
   for (const status of [403, 500, 'network']) {
     await page.route('**/api/orders/*', route => route.request().method() !== 'DELETE' ? route.continue()
       : status === 'network' ? route.abort('failed') : route.fulfill({ status, body: '{}' }));
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', { name: 'Удалить', exact: true }).first().click();
     await expect(page.locator('.save-message')).toContainText('Не удалось удалить заказ');
-    await expect(page).toHaveURL(url);
+    await expect(page).toHaveURL(currentUrl);
     await expect(page.locator('#detail_title')).toHaveValue('Keep failed order delete');
     await page.unroute('**/api/orders/*');
   }
