@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const detail = readFileSync(new URL('../src/OrderDetail.svelte', import.meta.url), 'utf8');
+const mutation = readFileSync(new URL('../src/orderMutation.js', import.meta.url), 'utf8');
 const form = readFileSync(new URL('../src/OrderForm.svelte', import.meta.url), 'utf8');
 
 test('order forms expose negotiated sale total, volume and wide dimensions', () => {
@@ -30,7 +31,7 @@ test('blank editor exposes production inputs and fixed-plate behavior', () => {
 test('blank price override is explicit and omitted for ordinary saves', () => {
   assert.match(detail, /id="blank_paper_price"/);
   assert.match(detail, /if \(!overrideBlankPrice\) delete payload\.paper_price/);
-  assert.match(detail, /missing_blank_price/);
+  assert.match(mutation, /missing_blank_price/);
   assert.match(detail, /function selectMaterial/);
   assert.match(detail, /material_id: '', paper_price: undefined/);
   assert.match(detail, /paper_id: '', paper_price: undefined/);
