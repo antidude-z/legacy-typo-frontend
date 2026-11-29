@@ -34,4 +34,20 @@ test('SC08 deleted bill removes draft commission; restore recovers the linked or
   await expect(title).toBeVisible();
   const linked = (await (await page.request.get(`/api/orders/${orderId}`)).json()).order;
   expect(linked.bill_id).toBe(billId);
+  const current = page.url();
+  await page.getByLabel('Оклад', { exact: true }).fill('1000000');
+  const rejected = page.waitForResponse(response => response.request().method() === 'PATCH'
+    && response.url().includes('/api/reports/payrolls/'));
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  expect((await rejected).status()).toBe(422);
+  await expect(page.getByRole('alert')).toContainText('Некорректный оклад');
+  await expect(page.getByLabel('Оклад', { exact: true })).toHaveValue('1000000');
+  await expect(page).toHaveURL(current);
+  await page.getByLabel('Оклад', { exact: true }).fill('123.45');
+  const saved = page.waitForResponse(response => response.request().method() === 'PATCH'
+    && response.url().includes('/api/reports/payrolls/'));
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  expect((await saved).status()).toBe(200);
+  await page.reload();
+  await expect(page.getByLabel('Оклад', { exact: true })).toHaveValue('123.45');
 });
