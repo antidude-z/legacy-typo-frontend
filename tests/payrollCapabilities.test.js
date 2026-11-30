@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canEditPayroll } from '../src/payrollCapabilities.js';
+import { canEditPayroll, canChangePayrollStatus } from '../src/payrollCapabilities.js';
 
 test('payroll editing fails closed and follows server capability and paid state', () => {
   assert.equal(canEditPayroll(undefined), false);
@@ -9,4 +9,10 @@ test('payroll editing fails closed and follows server capability and paid state'
   assert.equal(canEditPayroll({ can_edit: true, item: { status: 'paid' } }), false);
   assert.equal(canEditPayroll({ can_edit: true, item: { status: 'calc' } }), true);
   assert.equal(canEditPayroll({ can_edit: true }), true);
+});
+
+test('paid status can be explicitly reopened by editors, never by readers', () => {
+  assert.equal(canChangePayrollStatus(undefined), false);
+  assert.equal(canChangePayrollStatus({ can_edit: false, item: { status: 'paid' } }), false);
+  assert.equal(canChangePayrollStatus({ can_edit: true, item: { status: 'paid' } }), true);
 });

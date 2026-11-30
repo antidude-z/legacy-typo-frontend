@@ -33,5 +33,7 @@ test('F10 all deductions survive percent save, reopen, export and paid snapshot'
   expect((await paid).status()).toBe(200);
   await page.goto(url);
   await expect(row.locator('td').nth(10)).toHaveText('7.15');
-  await expect(page.getByRole('button', { name: 'Сохранить', exact: true })).toBeDisabled();
+  await expect(page.getByLabel('Оклад', { exact: true })).toBeDisabled();
+  await expect(row.locator('select')).toBeDisabled();
+  await expect(page.getByLabel('Статус', { exact: true })).toBeEnabled();
 });

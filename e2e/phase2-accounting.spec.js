@@ -50,4 +50,13 @@ test('SC08 deleted bill removes draft commission; restore recovers the linked or
   expect((await saved).status()).toBe(200);
   await page.reload();
   await expect(page.getByLabel('Оклад', { exact: true })).toHaveValue('123.45');
+  await page.getByLabel('Статус', { exact: true }).selectOption('paid');
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  await expect(page.getByLabel('Оклад', { exact: true })).toBeDisabled();
+  await expect(page.getByLabel('Статус', { exact: true })).toBeEnabled();
+  await page.getByLabel('Статус', { exact: true }).selectOption('calc');
+  await expect(page.getByLabel('Оклад', { exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  await expect(page.getByLabel('Оклад', { exact: true })).toBeEnabled();
+  await expect(page.getByLabel('Оклад', { exact: true })).toHaveValue('123.45');
 });
