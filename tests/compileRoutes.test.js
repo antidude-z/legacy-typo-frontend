@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compileRoute } from '../src/compileRoutes.js';
+import { compileRoute } from '../src/orders/compileRoutes.js';
 
 test('compilation create and nested lifecycle URLs', () => {
   assert.equal(compileRoute('/references/compiles/create').level, 'definition');

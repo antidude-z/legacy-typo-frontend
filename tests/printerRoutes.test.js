@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { printerChildRoute } from '../src/printerRoutes.js';
+import { printerChildRoute } from '../src/production/printerRoutes.js';
 
 test('nested printer URLs keep each parent identity', () => {
   assert.deepEqual(printerChildRoute('/references/printers/4/processes/12/stages/9/edit'), {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeOperationMarkup } from '../src/orderMarkups.js';
+import { mergeOperationMarkup } from '../src/orders/orderMarkups.js';
 
 test('operation activation preserves unsaved percentages and unrelated flags', () => {
   const original = [{ type: 'design', active: false, value: '25' }, { type: 'paper', active: false, value: '35' }];

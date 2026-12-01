@@ -1,11 +1,11 @@
 <script>
   import { onMount } from 'svelte';
-  import { inventoryError } from './inventory.js';
-  import { displayDate } from './pricing.js';
+  import { inventoryError } from '../production/inventory.js';
+  import { displayDate } from '../orders/pricing/pricing.js';
   import { paymentEditorPath } from './accountingRoutes.js';
-  import { safeDestination, orderEditPath } from './navigation.js';
+  import { safeDestination, orderEditPath } from '../shared/navigation.js';
   import { money, billEditPath } from './accounting.js';
-  import ReportActions from './ReportActions.svelte';
+  import ReportActions from '../shared/ReportActions.svelte';
   import BillOrderReports from './BillOrderReports.svelte';
   export let identity = null;
   export let action = 'list';

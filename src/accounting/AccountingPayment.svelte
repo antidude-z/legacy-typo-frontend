@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
-  import { inventoryError } from './inventory.js';
-  import { displayDate, isoDate } from './pricing.js';
+  import { inventoryError } from '../production/inventory.js';
+  import { displayDate, isoDate } from '../orders/pricing/pricing.js';
   export let billId;
   export let identity = null;
   export let action = 'edit';

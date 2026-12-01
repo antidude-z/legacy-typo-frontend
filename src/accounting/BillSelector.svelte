@@ -1,6 +1,6 @@
 <script>
   import { onDestroy } from 'svelte';
-  import { billLabel } from './navigation.js';
+  import { billLabel } from '../shared/navigation.js';
   export let value = 0;
   export let selectedBill = null;
   let text = '';

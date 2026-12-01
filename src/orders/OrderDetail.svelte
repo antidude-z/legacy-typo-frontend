@@ -1,10 +1,10 @@
 <script>
   import { onMount } from 'svelte';
   import Calculation from './Calculation.svelte';
-  import BillSelector from './BillSelector.svelte';
-  import ReportActions from './ReportActions.svelte';
+  import BillSelector from '../accounting/BillSelector.svelte';
+  import ReportActions from '../shared/ReportActions.svelte';
   import OrderOperations from './OrderOperations.svelte';
-  import { safeDestination } from './navigation.js';
+  import { safeDestination } from '../shared/navigation.js';
   import { saveOrderSequence } from './orderSave.js';
   import { mergeOperationMarkup } from './orderMarkups.js';
   import { orderMutation } from './orderMutation.js';

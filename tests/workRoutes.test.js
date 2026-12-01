@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { workRoute } from '../src/workRoutes.js';
+import { workRoute } from '../src/orders/workRoutes.js';
 
 test('work routes preserve reference ids and actions', () => {
   assert.deepEqual(workRoute('/references/prepresses/4/edit'), {kind:'prepresses', identity:'4', action:'edit'});

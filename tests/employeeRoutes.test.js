@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { employeeRoute } from '../src/employeeRoutes.js';
+import { employeeRoute } from '../src/administration/employeeRoutes.js';
 
 test('employee routes handle new, edit, confirmation and restore', () => {
   assert.deepEqual(employeeRoute('/references/users'), {identity:null, action:'list'});

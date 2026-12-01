@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { orderEditPath } from './navigation.js';
+  import { orderEditPath } from '../shared/navigation.js';
 
   export let onUnauthenticated;
   let data = { items: [], pagination: { page: 1, per_page: 30, total: 0, last_page: 1 }, metadata: { statuses: [], managers: [], customers: [], types: [] }, filter: {} };

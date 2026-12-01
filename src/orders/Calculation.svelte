@@ -1,5 +1,5 @@
 <script>
-  import { priceError } from './pricing.js';
+  import { priceError } from './pricing/pricing.js';
   export let canEdit = false;
   export let onCalculate;
   export let stale = false;

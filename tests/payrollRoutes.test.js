@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { payrollRoute } from '../src/payrollRoutes.js';
+import { payrollRoute } from '../src/accounting/payrollRoutes.js';
 
 test('payroll routes preserve legacy create/edit paths', () => {
   assert.deepEqual(payrollRoute('/reports/payrolls'), {identity:null,action:'create'});

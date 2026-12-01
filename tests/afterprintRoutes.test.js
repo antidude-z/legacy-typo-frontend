@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { afterprintRoute } from '../src/afterprintRoutes.js';
+import { afterprintRoute } from '../src/production/afterprintRoutes.js';
 
 test('afterprint hierarchy preserves stage/material parents', () => {
   assert.deepEqual(afterprintRoute('/references/afterprints/2/stages/3/materials/4/edit'), {

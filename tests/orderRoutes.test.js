@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hashTab, orderRoute } from '../src/navigation.js';
+import { hashTab, orderRoute } from '../src/shared/navigation.js';
 
 test('legacy order child routes map to the current editor tabs', () => {
   assert.deepEqual(orderRoute('/orders/12/edit'), { orderId: '12', tab: 'total' });

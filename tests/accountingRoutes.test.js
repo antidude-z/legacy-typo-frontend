@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { payerRoute, billRoute, paymentRoute, paymentEditorPath } from '../src/accountingRoutes.js';
-import { safeDestination, orderEditPath, billLabel } from '../src/navigation.js';
+import { payerRoute, billRoute, paymentRoute, paymentEditorPath } from '../src/accounting/accountingRoutes.js';
+import { safeDestination, orderEditPath, billLabel } from '../src/shared/navigation.js';
 
 test('payer lifecycle routes retain legacy URLs', () => {
   assert.deepEqual(payerRoute('/accounting/payers'), {identity:null,action:'list'});

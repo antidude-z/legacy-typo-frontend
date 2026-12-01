@@ -1,3 +1,10 @@
+# Project structure
+
+See [C4-aligned frontend](docs/architecture.md). Screens and helpers now live under
+`src/administration/`, `src/orders/`, `src/production/`, `src/accounting/`, and
+`src/shared/`; `src/App.svelte` remains the route composition root. Public URLs and
+the Svelte/Vite toolchain are unchanged.
+
 # Responsive and accessibility regression checks
 
 Run `npm run test:e2e -- --grep "responsive accessibility"` for axe-core

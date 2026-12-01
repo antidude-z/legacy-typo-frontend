@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { orderMutation } from '../src/orderMutation.js';
+import { orderMutation } from '../src/orders/orderMutation.js';
 
 test('mutations accept confirmed success and surface HTTP/network failures', async () => {
   await orderMutation('/test', {}, 'Save', async () => ({ ok: true }));

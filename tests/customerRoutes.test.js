@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { customerRoute } from '../src/customerRoutes.js';
+import { customerRoute } from '../src/orders/customerRoutes.js';
 
 test('customer create and lifecycle URLs', () => {
   assert.deepEqual(customerRoute('/references/customers/23/edit'), {identity:'23', action:'edit'});

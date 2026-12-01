@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installCsrfFetch, resetCsrfToken } from '../src/csrf.js';
+import { installCsrfFetch, resetCsrfToken } from '../src/shared/csrf.js';
 
 test('csrf fetch wrapper gets a token and adds it to mutations', async () => {
   resetCsrfToken();

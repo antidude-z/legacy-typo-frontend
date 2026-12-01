@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { displayDate, isoDate, stepQuantity, priceError } from '../src/pricing.js';
+import { displayDate, isoDate, stepQuantity, priceError } from '../src/orders/pricing/pricing.js';
 
 test('Russian dates round-trip, including leap years', () => {
   assert.equal(displayDate('2024-02-29'), '29.02.2024');

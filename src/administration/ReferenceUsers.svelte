@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { inventoryError } from './inventory.js';
+  import { inventoryError } from '../production/inventory.js';
   export let identity = null;
   export let action = 'list';
   let data = {items:[],roles:[],page:1,last_page:1};

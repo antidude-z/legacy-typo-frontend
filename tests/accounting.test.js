@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { money, billEditPath } from '../src/accounting.js';
-import { safeDestination } from '../src/navigation.js';
+import { money, billEditPath } from '../src/accounting/accounting.js';
+import { safeDestination } from '../src/shared/navigation.js';
 
 test('accounting display uses two decimal places and grouped thousands', () => {
   assert.equal(money('12345.50'), '12 345.50');

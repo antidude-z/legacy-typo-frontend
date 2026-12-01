@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { inventoryError } from './inventory.js';
+  import { inventoryError } from '../production/inventory.js';
   export let identity = null;
   export let stageId = null;
   export let itemId = null;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { saveOrderSequence } from '../src/orderSave.js';
+import { saveOrderSequence } from '../src/orders/orderSave.js';
 
 test('save-and-calculate awaits current form save before recalculating', async () => {
   const calls = [];

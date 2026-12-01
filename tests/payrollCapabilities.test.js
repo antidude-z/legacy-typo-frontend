@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canEditPayroll, canChangePayrollStatus } from '../src/payrollCapabilities.js';
+import { canEditPayroll, canChangePayrollStatus } from '../src/accounting/payrollCapabilities.js';
 
 test('payroll editing fails closed and follows server capability and paid state', () => {
   assert.equal(canEditPayroll(undefined), false);
