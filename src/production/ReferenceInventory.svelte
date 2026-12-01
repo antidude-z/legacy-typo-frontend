@@ -48,7 +48,7 @@
     busy = true;
     error = '';
     try {
-    const url = isPaper ? `${base}/${editing}` : (editing === 'new' ? base : `${base}/${editing}`);
+    const url = editing === 'new' ? base : `${base}/${editing}`;
     await request(url, {method: editing === 'new' ? 'POST' : 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(form)});
     window.location.href = routeBase;
     } catch (failure) { error = failure.message || inventoryError(0); }
@@ -74,14 +74,10 @@
         await request(`${base}/${identity}/restore`, {method:'POST'});
         window.location.replace(routeBase); return;
       }
-      if (action === 'create' && isPaper) {
-        const result = await request(`${base}/create`, {method:'POST'});
-        window.location.replace(`${routeBase}/${result.id}/edit`); return;
-      }
       if (action === 'create') {
         const result = await request(`${base}/form/options`);
         data = {...data, ...result};
-        form = blankMaterial(); editing = 'new';
+        form = isPaper ? blankPaper() : blankMaterial(); editing = 'new';
       } else {
         const result = await request(`${base}/${identity}`);
         data = {...data, ...result};

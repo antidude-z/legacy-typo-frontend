@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
 
   export let orderId;
+  export let section = 'all';
   export let onMessage = () => {};
   export let onChanged = () => {};
 
@@ -11,6 +12,10 @@
     ['compiles', 'Сборка', 'compile_id'],
     ['others', 'Прочие работы', 'other_work_id'],
   ];
+  $: visibleDefinitions = definitions.filter(([operation]) => section === 'all' ||
+    (section === 'operations' && ['prepresses', 'redactions'].includes(operation)) ||
+    (section === 'compile' && operation === 'compiles') ||
+    (section === 'other' && operation === 'others'));
   let data = { choices: {}, operations: {} };
   let forms = Object.fromEntries(definitions.map(([operation, , foreignKey]) => [operation,
     operation === 'others' ? { title: '', amount: '', currency: 'RUB', quantity: 1 }
@@ -102,11 +107,11 @@
 </script>
 
 <div class="order-operations">
-  {#each definitions as [operation, title, foreignKey]}
+  {#each visibleDefinitions as [operation, title, foreignKey]}
     <section class="panel panel-default operation-panel">
       <div class="panel-heading">{title}</div>
       <div class="panel-body">
-        {#if data.permissions?.edit}<form class="operation-form" onsubmit={(event) => { event.preventDefault(); add(operation, foreignKey); }}>
+        {#if data.permissions?.edit}<form class="operation-form" autocomplete="off" onsubmit={(event) => { event.preventDefault(); add(operation, foreignKey); }}>
           <fieldset disabled={busy}>
           {#if operation === 'others'}
             <input class="form-control" aria-label="Название работы" maxlength="50" bind:value={forms.others.title} required />

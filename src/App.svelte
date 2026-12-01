@@ -51,7 +51,7 @@
   $: catalogPath = path.match(/^\/prices\/([a-z]+)\/?$/);
   $: priceEditorPath = path.match(/^\/prices\/([a-z]+)\/(\d+)\/(?:(create)|(\d+)(?:\/(edit|delete))?)\/?$/);
   $: recalculatePricePath = path.match(/^\/prices\/([a-z]+)\/recalculate\/?$/);
-  $: referencePath = path.match(/^\/options\/(paper-type|paper-format|measures|customer-group)(?:\/(create|\d+)(?:\/(edit|delete|restore))?)?\/?$/);
+  $: referencePath = path.match(/^\/(?:options|references)\/(paper-type|paper-format|measures|customer-group)(?:\/(create|\d+)(?:\/(edit|delete|restore))?)?\/?$/);
   $: inventoryPath = inventoryRoute(path);
   $: printerPath = path.match(/^\/references\/printers(?:\/(create|\d+)(?:\/(edit|delete|restore))?)?\/?$/);
   $: printerChildPath = printerChildRoute(path);

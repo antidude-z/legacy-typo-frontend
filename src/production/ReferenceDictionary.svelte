@@ -51,11 +51,8 @@
     try {
       await load();
       if (action === 'create') {
-        const response = await fetch(`/api/options/${kind}/create`, {method: 'POST'});
-        if (!response.ok) { error = 'Не удалось создать запись'; return; }
-        const result = await response.json();
-        if (result.item.id) { window.location.replace(`${base}/${result.item.id}/edit`); return; }
-        editing = 'new'; form = result.item;
+        editing = 'new';
+        form = Object.fromEntries(data.metadata.fields.map(field => [field.key, field.type === 'number' ? 0 : '']));
       } else if (action === 'restore') {
         await restore(identity);
       } else if (identity) {

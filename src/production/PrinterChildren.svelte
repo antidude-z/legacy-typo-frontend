@@ -45,9 +45,11 @@
       formats = metadata.formats;
       if (action === 'list') { data = await request(`${api}/items`); return; }
       if (action === 'create') {
-        data = {...metadata, ...await request(`${api}/create`, {method:'POST'})};
-        if (kind !== 'fields') { window.location.replace(`${base}/${data.item.id}/edit`); return; }
-        form = {...data.item, paper_format_id: formats[0]?.id ?? 0, pieces:1};
+        data = metadata;
+        form = Object.fromEntries(data.fields.map(([key,,type]) => [key, type === 'text' ? '' : 0]));
+        if (kind === 'fields') form = {...form, paper_format_id:formats[0]?.id ?? 0,pieces:1};
+        if (kind === 'processes') form.colors_front = 1;
+        if (kind === 'stages') form = {...form,together:1,colors:1};
       } else { data = await request(`${api}/${identity}`); form = {...data.item}; }
     } catch (failure) { error = failure.message; }
   });
@@ -70,6 +72,6 @@
       <button class="btn btn-primary" type="submit" disabled={busy || form.deleted || !data.can_edit}>Сохранить</button> <a class="btn btn-default" href={parent}>Отменить</a>
       </fieldset>
     </form>
-    {#if kind === 'processes'}<a class="btn btn-default" href={`${base}/${identity}/stages`}>Этапы техпроцесса</a>{/if}
+    {#if kind === 'processes' && identity}<a class="btn btn-default" href={`${base}/${identity}/stages`}>Этапы техпроцесса</a>{/if}
   {:else if !error}<p role="status">Загрузка…</p>{/if}
 </div>

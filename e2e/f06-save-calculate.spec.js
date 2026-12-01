@@ -17,7 +17,7 @@ test('F06 dirty parent survives child creation and save calculates current quant
   await page.locator('#detail_title').fill('F06 dirty title');
   await page.locator('#detail_printing').fill('200');
   await page.locator('#detail_comment').fill('Keep unsaved note');
-  const markup = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'paper', exact: true }) });
+  const markup = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Бумага / материал', exact: true }) });
   await markup.getByRole('checkbox').check();
   await markup.getByRole('spinbutton').fill('25');
   await page.getByRole('button', { name: 'Заготовки', exact: true }).click();

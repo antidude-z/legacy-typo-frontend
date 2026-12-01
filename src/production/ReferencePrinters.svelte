@@ -26,7 +26,7 @@
   async function save() {
     if (busy) return;
     busy = true; error = '';
-    try { await request(`${api}/${identity}`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(form)}); window.location.href = base; }
+    try { await request(action === 'create' ? api : `${api}/${identity}`, {method:action === 'create' ? 'POST' : 'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(form)}); window.location.href = base; }
     catch (failure) { error = failure.message; }
     finally { busy = false; }
   }
@@ -42,8 +42,9 @@
       if (action === 'list') { await load(); return; }
       if (action === 'show') { window.location.replace(`${base}/${identity}/edit`); return; }
       if (action === 'create') {
-        const result = await request(`${api}/create`, {method:'POST'});
-        window.location.replace(`${base}/${result.id}/edit`); return;
+        data = {...await request(api), processes:[]};
+        form = {title:'',need_imagesetter:false,production_book:false,production_poly:false,production_souvenir:false,production_wide:false};
+        return;
       }
       if (action === 'restore') { await request(`${api}/${identity}/restore`, {method:'POST'}); window.location.replace(base); return; }
       data = await request(`${api}/${identity}`); form = {...data.item};
@@ -71,9 +72,10 @@
       <button class="btn btn-primary" type="submit" disabled={busy || form.deleted || !data.can_edit}>Сохранить</button> <a class="btn btn-default" href={base}>Отменить</a>
       </fieldset>
     </form>
-    <h2>Варианты печати</h2>
+    {#if identity}<h2>Варианты печати</h2>
     <a class="btn btn-default" href={`${base}/${identity}/processes`}>Варианты печати: редактирование</a>
     <a class="btn btn-default" href={`${base}/${identity}/fields`}>Печатные поля</a>
     <table class="table table-striped table-bordered"><thead><tr><th>Название</th><th>Цветность</th><th>Разрешение, dpi</th><th>Отбраковка</th></tr></thead><tbody>{#each data.processes as process}<tr><td>{process.title}</td><td>{process.colors_front} / {process.colors_back}</td><td>{process.resolution}</td><td>{process.rejection}</td></tr>{:else}<tr><td colspan="4">Варианты не введены</td></tr>{/each}</tbody></table>
+    {/if}
   {:else if !error}<p role="status">Загрузка…</p>{/if}
 </div>

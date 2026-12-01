@@ -12,7 +12,7 @@ test('F07 adding and editing work activates its component without losing dirty p
   await page.getByRole('button', { name: 'Создать заказ', exact: true }).click();
   await expect(page).toHaveURL(/\/orders\/\d+$/);
   const orderId = Number(page.url().split('/').pop());
-  const markup = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'design', exact: true }) });
+  const markup = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Дизайн / препресс', exact: true }) });
   await expect(markup.getByRole('checkbox')).not.toBeChecked();
   await markup.getByRole('spinbutton').fill('25');
   await page.locator('#detail_title').fill('Keep F07 dirty title');

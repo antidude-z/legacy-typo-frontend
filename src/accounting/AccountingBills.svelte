@@ -14,6 +14,7 @@
   let filters = {filter_manager:'',filter_payer:'',filter_text:'',filter_date_from:'',filter_date_to:''};
   let error = '';
   let busy = false;
+  let filterOpen = false;
   let sort = 'id';
   let order = 'desc';
   const base = '/accounting/bills';
@@ -62,7 +63,7 @@
   }
   onMount(async () => {
     try {
-      if (action === 'list') { sort = initialQuery.get('sort') || 'id'; order = initialQuery.get('order') === 'asc' ? 'asc' : 'desc'; await load(Math.max(1,Number(initialQuery.get('page')) || 1)); return; }
+      if (action === 'list') { sort = initialQuery.get('sort') || 'id'; order = initialQuery.get('order') === 'asc' ? 'asc' : 'desc'; await load(Math.max(1,Number(initialQuery.get('page')) || 1)); filterOpen = Object.values(data.filter ?? {}).some(Boolean); return; }
       if (action === 'restore') { await request(`${api}/${identity}/restore`,{method:'POST'}); window.location.replace(base); return; }
       if (action === 'create') {
         data = {...data,...await request(`${api}/form`)};
@@ -77,7 +78,7 @@
   {#if error}<div class="alert alert-danger" role="alert">{error}</div>{/if}
   {#if action === 'list'}
     {#if data.can_edit}<a class="btn btn-default" href={`${base}/create`}>Новый счет</a>{/if}
-    <details open={Object.values(data.filter ?? {}).some(Boolean)}><summary>Поиск-фильтр</summary>
+    <details bind:open={filterOpen}><summary>Поиск-фильтр</summary>
       <form class="reference-form" onsubmit={(event) => {event.preventDefault(); filter();}}>
         <label for="bill_filter_manager">Менеджер</label><select id="bill_filter_manager" class="form-control" bind:value={filters.filter_manager}><option value="">- Все -</option>{#each data.metadata.managers as row}<option value={row.id}>{row.title}</option>{/each}</select>
         <label for="bill_filter_payer">Плательщик</label><select id="bill_filter_payer" class="form-control" bind:value={filters.filter_payer}><option value="">- Все -</option>{#each data.metadata.payers as row}<option value={row.id}>{row.title}</option>{/each}</select>
@@ -98,7 +99,7 @@
       <label for="bill_number">Номер счета</label><input id="bill_number" class="form-control" required maxlength="20" bind:value={form.number} />
       <label for="bill_date">Дата счета</label><input id="bill_date" class="form-control" type="date" required bind:value={form.bill_date} />
       <label for="bill_manager">Менеджер заказа</label><select id="bill_manager" class="form-control" bind:value={form.user_id}><option value={0}>- Выберите -</option>{#if form.user_id && !data.metadata.managers.some(row => row.id === Number(form.user_id))}<option value={form.user_id}>Недоступный менеджер #{form.user_id}</option>{/if}{#each data.metadata.managers as row}<option value={row.id}>{row.title}</option>{/each}</select>
-      <label for="bill_payer">Плательщик</label><select id="bill_payer" class="form-control" bind:value={form.payer_id}><option value={0}>- Выберите -</option>{#if form.payer_id && !data.metadata.payers.some(row => row.id === Number(form.payer_id))}<option value={form.payer_id}>Недоступный плательщик #{form.payer_id}</option>{/if}{#each data.metadata.payers as row}<option value={row.id}>{row.title}</option>{/each}</select>
+      <label for="bill_payer">Плательщик</label><select id="bill_payer" class="form-control" bind:value={form.payer_id}><option value={0}>- Выберите -</option>{#if form.payer_id && !data.metadata.payers.some(row => row.id === Number(form.payer_id))}<option value={form.payer_id}>Недоступный плательщик #{form.payer_id}</option>{/if}{#each data.metadata.payers as row}<option value={row.id}>{row.title} — ID {row.id}</option>{/each}</select>
       <label for="bill_amount">Сумма счета</label><input id="bill_amount" class="form-control" required bind:value={form.amount} />
       <label for="bill_currency">Валюта</label><select id="bill_currency" class="form-control" bind:value={form.currency}><option>RUB</option><option>USD</option><option>EUR</option></select>
       {#each statusNames as [key,label]}<label><input type="checkbox" bind:checked={form[key]} /> {label}</label>{/each}

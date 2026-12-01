@@ -77,7 +77,8 @@ test('S03 Orders reader has read-only fields and operation controls', async ({ p
     await expect(reader.getByRole('button', { name: 'Удалить', exact: true })).toHaveCount(0);
     await expect(reader.getByRole('button', { name: 'Пересчитать', exact: true })).toHaveCount(0);
     await reader.getByRole('button', { name: 'Дизайн/препресс', exact: true }).click();
-    await expect(reader.locator('.operation-panel')).toHaveCount(4);
+    await expect(reader.locator('.operation-panel')).toHaveCount(2);
+    await expect(reader.locator('.operation-panel .panel-heading')).toHaveText(['Дизайн/препресс', 'Редактура']);
     await expect(reader.locator('.operation-form')).toHaveCount(0);
     await reader.getByRole('button', { name: 'Заготовки', exact: true }).click();
     await expect(reader.locator('.blank-form')).toHaveCount(0);
